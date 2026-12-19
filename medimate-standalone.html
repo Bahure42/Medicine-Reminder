@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MediMate – Doctor, Patient & Family Medicine Reminder</title>
+<meta name="claude:search" content="MediMate is a medicine reminder app with doctor, patient and family logins. Doctors add patients, set pill timetables with photos and any number of daily times, see pills left and appointments, and chat with family. Patients get a simple home page with a big red STOP alarm showing the medicine photo and name. Family members see the daily timetable and message the doctor. Similar to a pill tracker or medication alarm.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2faf8;--card:#fff;--ink:#17323a;--mut:#5a747a;--pri:#1f9d8a;--pi:#fff;--soft:#dff3ef;--warn:#e5484d;--wsoft:#fde8e8;--ok:#2e9e5b;--osoft:#e0f5e8;--line:#d5e6e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c20;--card:#172b31;--ink:#eaf6f4;--mut:#9bb5b8;--pri:#3cc2ad;--pi:#05261f;--soft:#1d3b40;--wsoft:#40201f;--ok:#4cc27c;--osoft:#17382a;--line:#27434a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c20;--card:#172b31;--ink:#eaf6f4;--mut:#9bb5b8;--pri:#3cc2ad;--pi:#05261f;--soft:#1d3b40;--wsoft:#40201f;--ok:#4cc27c;--osoft:#17382a;--line:#27434a}
+*{box-sizing:border-box}html{font-size:19px;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.35;padding-bottom:120px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.55rem;margin:0}h2{font-size:1.2rem;margin:18px 0 8px}.sub{color:var(--mut);font-size:.9rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;padding:14px 18px;font-weight:800;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--pri);outline-offset:2px}
+.big{width:100%;font-size:1.2rem;padding:18px;background:var(--pri);color:var(--pi);margin:8px 0}
+.ok{background:var(--ok);color:#fff}.red{background:var(--warn);color:#fff}.ghost{background:transparent;border:2px solid var(--line)}
+.card{background:var(--card);border-radius:24px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(20,60,60,.08);display:flex;gap:14px;align-items:center}
+.col{flex-direction:column;align-items:stretch}.tap{cursor:pointer}
+.ph{width:88px;height:88px;border-radius:20px;object-fit:cover;flex:none;background:var(--soft);display:grid;place-items:center;font-size:2.5rem}
+.av{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.5rem;font-weight:900;color:#17323a}
+.grow{flex:1;min-width:0}.nm{font-size:1.3rem;font-weight:900;overflow-wrap:anywhere}
+.chip{display:inline-block;border-radius:99px;padding:4px 12px;font-weight:800;font-size:.85rem;background:var(--soft)}.chip.d{background:var(--osoft);color:var(--ok)}.chip.l{background:var(--wsoft);color:var(--warn)}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri);border-radius:9px}.bar.w i{background:var(--warn)}
+.alert{background:var(--wsoft);color:var(--warn);border-radius:20px;padding:14px;font-weight:800;margin:10px 0}
+.time{font-size:1.45rem;font-weight:900;color:var(--pri)}
+.hero{background:linear-gradient(135deg,#1f9d8a,#2a7de1);color:#fff;margin:-14px -14px 14px;padding:30px 20px 26px;border-radius:0 0 34px 34px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.hero .sub{color:#e4f6f3}
+.hero button{background:rgba(255,255,255,.22);color:#fff;font-size:1.4rem;padding:10px 14px}
+.fab{position:fixed;right:22px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:70px;height:70px;border-radius:50%;padding:0;font-size:2.6rem;line-height:1;background:linear-gradient(135deg,#1f9d8a,#2a7de1);color:#fff;box-shadow:0 8px 22px rgba(31,100,160,.45);z-index:20}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 40px;text-align:center}
+.ov .pic{width:min(62vw,250px);height:min(62vw,250px);border-radius:36px;object-fit:cover;margin:10px auto;display:grid;place-items:center;font-size:6rem;background:var(--soft)}
+.ov h2{font-size:2rem;margin:6px 0}.ring{font-size:2.6rem;animation:sh .6s infinite alternate}@keyframes sh{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.ov button.w{display:block;width:100%;max-width:420px;margin:12px auto;font-size:1.3rem;padding:18px}
+.stop{display:block;margin:14px auto;width:min(58vw,230px);height:min(58vw,230px);border-radius:50%;background:#e5242b;color:#fff;font-size:2.4rem;font-weight:900;letter-spacing:2px;box-shadow:0 0 0 12px rgba(229,36,43,.25);animation:pl 1s infinite alternate}@keyframes pl{to{box-shadow:0 0 0 26px rgba(229,36,43,.08)}}
+.sheet{text-align:left;z-index:60}#sec{z-index:70}
+label{display:block;font-weight:800;margin:12px 0 4px}
+input,select{font:inherit;width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin:8px 0}.row input[type=time]{width:auto}.row button{padding:12px 14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:120px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;z-index:90;display:none;font-weight:800;max-width:90vw;text-align:center}
+.empty{text-align:center;color:var(--mut);padding:24px 10px}.empty b{font-size:3rem;display:block}
+.idbox{font-size:2rem;font-weight:900;letter-spacing:3px;background:var(--soft);border-radius:20px;padding:14px;text-align:center;margin:10px 0;user-select:all}
+.bub{max-width:84%;padding:10px 14px;border-radius:18px;margin:6px 0;background:var(--soft);overflow-wrap:anywhere}.bub.me{margin-left:auto;background:var(--pri);color:var(--pi)}
+</style>
+</head>
+<body>
+<main id="view"></main>
+<div id="ov" class="ov" hidden></div>
+<div id="form" class="ov sheet" hidden></div>
+<div id="sec" class="ov sheet" hidden></div>
+<div id="toast"></div>
+<script>
+/* Offline storage: used only when the page is NOT opened inside Claude. Data is kept in this browser (localStorage). */
+(function(){
+if(typeof claude!=='undefined')return;
+window.__local=true;
+var store='mem',memdb={};try{localStorage.setItem('mm_db_t','1');localStorage.removeItem('mm_db_t');store='ls'}catch(e){}
+function load(){try{return store==='ls'?JSON.parse(localStorage.getItem('mm_db')||'{}'):memdb}catch(e){return{}}}
+function save(d){if(store==='ls'){try{localStorage.setItem('mm_db',JSON.stringify(d))}catch(e){throw{code:'quota_exceeded',message:'Storage is full'}}}else memdb=d}
+var subs=[];
+function cp(o){return JSON.parse(JSON.stringify(o))}
+function snap(id,d){return{id:id,exists:d!==undefined,data:function(){return d===undefined?undefined:cp(d)},metadata:{fromCache:false,hasPendingWrites:false}}}
+function inColl(p,c){return p.indexOf(c+'/')===0&&p.slice(c.length+1).indexOf('/')<0}
+function mf(d,f){var v=d[f[0]],t=f[2];switch(f[1]){case'==':return v===t;case'!=':return v!==t;case'<':return v<t;case'<=':return v<=t;case'>':return v>t;case'>=':return v>=t;case'in':return t.indexOf(v)>=0;case'not-in':return t.indexOf(v)<0}return false}
+function qsnap(c,fs){var db=load(),docs=Object.keys(db).filter(function(p){return inColl(p,c)}).sort().filter(function(p){return fs.every(function(f){return mf(db[p],f)})}).map(function(p){return snap(p.split('/').pop(),db[p])});return{docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
+function notify(){subs.slice().forEach(function(s){setTimeout(function(){if(s.on)s.fn()},0)})}
+window.addEventListener('storage',function(e){if(e.key==='mm_db')notify()});
+function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a}
+function listen(fn){var s={on:true,fn:fn};subs.push(s);setTimeout(fn,0);return function(){s.on=false;subs=subs.filter(function(x){return x!==s})}}
+function docRef(path){var id=path.split('/').pop();return{id:id,path:path,
+ get:function(){return Promise.resolve(snap(id,load()[path]))},
+ set:function(d){try{var db=load();db[path]=cp(d);save(db)}catch(e){return Promise.reject(e)}notify();return Promise.resolve()},
+ update:function(d){var db=load();if(db[path]===undefined)return Promise.reject({code:'invalid_argument',message:'Document does not exist'});try{merge(db[path],cp(d));save(db)}catch(e){return Promise.reject(e)}notify();return Promise.resolve()},
+ delete:function(){var db=load();delete db[path];save(db);notify();return Promise.resolve()},
+ onSnapshot:function(cb){return listen(function(){cb(snap(id,load()[path]))})}}}
+function query(c,fs){return{where:function(f,o,v){return query(c,fs.concat([[f,o,v]]))},get:function(){return Promise.resolve(qsnap(c,fs))},onSnapshot:function(cb){return listen(function(){cb(qsnap(c,fs))})}}}
+var DB={doc:docRef,collection:function(c){var q=query(c,[]);q.doc=function(id){return docRef(c+'/'+id)};return q}};
+window.claude={use:function(n){return Promise.resolve(n==='db'?DB:n==='user'?{id:function(){return Promise.resolve('local')},canEdit:function(){return Promise.resolve(true)}}:null)}};
+})();
+</script>
+<script>
+var MEALS={breakfast:['🍳','Breakfast'],lunch:['🍛','Lunch'],dinner:['🌙','Dinner'],bedtime:['🛏️','Bedtime'],wake:['⏰','Waking up']},WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var KINDS=[['before','breakfast'],['after','breakfast'],['before','lunch'],['after','lunch'],['before','dinner'],['after','dinner'],['at','bedtime'],['at','wake']],DEF=[['after','breakfast','08:00'],['after','lunch','13:00'],['after','dinner','20:00'],['at','bedtime','22:00'],['at','wake','06:30'],['before','breakfast','07:30'],['before','lunch','12:30'],['before','dinner','19:30']];
+var db=null,uid=null,S={},pts={},logs={},msgs={},dr=null,known=null,view='chooser',ringing=null,snooze={},lowSeen={},ctx=null,snd=null,unsubs=[],mem={},mt=null,msgInit=false,msgOther=0;
+var LSOK=(function(){try{localStorage.setItem('mm_t','1');localStorage.removeItem('mm_t');return true}catch(e){return false}})();
+var $=function(i){return document.getElementById(i)},pad=function(n){return String(n).padStart(2,'0')},cp=function(o){return JSON.parse(JSON.stringify(o))};
+var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},hm=function(d){return pad(d.getHours())+':'+pad(d.getMinutes())};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function mirror(){if(LSOK||!uid||!db)return;clearTimeout(mt);mt=setTimeout(function(){db.doc('data/users/'+uid+'/session').set({m:JSON.stringify(mem)}).catch(function(){})},300)}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||mem[k]||null;if(v===null){localStorage.removeItem(k);delete mem[k]}else localStorage.setItem(k,v)}catch(e){if(v===undefined)return mem[k]||null;if(v===null)delete mem[k];else mem[k]=v;mirror()}}
+function rid(n){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},3800)}
+async function hp(pw,salt){if(!(window.crypto&&crypto.subtle)){var h1=3735928559,h2=1103547991,s=salt+pw;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}return(h1>>>0).toString(16)+(h2>>>0).toString(16)}var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+pw));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function devName(){var u=navigator.userAgent;return/iPhone|iPad/.test(u)?'iPhone/iPad':/Android/.test(u)?'Android phone':/Windows/.test(u)?'Windows PC':/Mac/.test(u)?'Mac':'Another device'}
+function nice(s){return s?new Date(s+'T00:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''}
+function appt(p){if(!p.appt||new Date(p.appt)<new Date(Date.now()-36e5))return null;return new Date(p.appt).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return'hsl('+h+',70%,80%)'}
+function pic(m,c){return m.photo?'<img class="ph '+(c||'')+'" src="'+m.photo+'" alt="Photo of '+esc(m.name)+'">':'<div class="ph '+(c||'')+'" style="background:'+hue(m.name)+'">💊</div>'}
+function rel(d){return d.rel==='at'?(d.meal==='bedtime'?'At bedtime':'On waking up'):(d.rel==='before'?'Before ':'After ')+MEALS[d.meal][1].toLowerCase()}
+function active(m,t){t=t||ymd(new Date());return(!m.start||m.start<=t)&&(!m.end||m.end>=t)}
+function rem(m,pid){var n=0;for(var k in logs){var l=logs[k];if(l.pid===pid&&l.med===m.id&&l.t>=(m.stockAt||0))n+=l.q||1}return Math.max(0,(m.stock||0)-n)}
+function isLow(m,pid){return m.stock!=null&&rem(m,pid)<=(m.low==null?5:m.low)}
+function perDay(m){return(m.doses||[]).length*(m.qty||1)/(m.freq==='weekly'?7:1)}
+function daysLeft(m,pid){var p=perDay(m);return p>0?Math.floor(rem(m,pid)/p):null}
+function dosesFor(p){var t=ymd(new Date()),wd=new Date().getDay(),a=[];(p.meds||[]).forEach(function(m){if(active(m,t)&&(m.freq!=='weekly'||m.wd===wd))(m.doses||[]).forEach(function(d){a.push({m:m,d:d,p:p,key:p.id+'_'+m.id+'_'+t+'_'+d.time.replace(':','')})})});return a.sort(function(x,y){return x.d.time<y.d.time?-1:1})}
+function lowList(){var a=[];Object.values(pts).forEach(function(p){(p.meds||[]).forEach(function(m){if(active(m)&&isLow(m,p.id))a.push({p:p,m:m})})});return a}
+function thread(pid,ch){return Object.values(msgs).filter(function(m){return m.pid===pid&&(m.ch||'family')===ch}).sort(function(a,b){return a.t-b.t})}
+function unread(pid,ch){var r=+ls('mm_r_'+pid)||0;return Object.values(msgs).filter(function(m){return m.pid===pid&&m.from!=='doctor'&&m.t>r&&(!ch||(m.ch||'family')===ch)}).length}
+
+/* ---------- views ---------- */
+function render(){var v=$('view'),h='',ci=$('ci'),val=ci?ci.value:'',foc=ci&&document.activeElement===ci;
+ if(view==='chooser')h='<div class="empty" style="padding-top:40px"><b>💊</b><h1>MediMate</h1><p>Never miss a medicine</p></div><button class="big" data-a="role" data-v="p">👵 I am a patient</button><button class="big" style="background:#e9902b;color:#fff" data-a="role" data-v="f">👨‍👩‍👧 I am a family member</button><button class="big" style="background:linear-gradient(135deg,#1f9d8a,#2a7de1);color:#fff" data-a="role" data-v="d">👩‍⚕️ I am a doctor</button>'+(window.__local?'<p class="sub" style="text-align:center">Offline mode: data is saved on this device only.</p>':'');
+ else if(view==='plogin'||view==='flogin')h='<h1>'+(view==='plogin'?'Welcome 👋':'Family login')+'</h1><p class="sub">Type the '+(view==='plogin'?'Patient':'Family')+' ID the doctor gave you.</p><label>'+(view==='plogin'?'Patient':'Family')+' ID</label><input id="pi" placeholder="'+(view==='plogin'?'P-XXXXXX':'F-XXXXXX')+'" autocapitalize="characters" style="font-size:1.6rem;text-align:center"><button class="big" data-a="'+(view==='plogin'?'plogin':'flogin')+'">Continue</button><button class="ghost" data-a="home">Back</button>';
+ else if(view==='dlogin')h='<h1>👩‍⚕️ Doctor login</h1><label>Doctor ID</label><input id="di" placeholder="DR-XXXXXX" autocapitalize="characters" value="'+esc(ls('mm_lastdid')||'')+'"><label>Password</label><input id="dp" type="password"><button class="big" data-a="dlogin">Log in</button><button class="ghost" data-a="dnew">First time? Create doctor account</button> <button class="ghost" data-a="home">Back</button>';
+ else if(view==='dnew')h='<h1>Create doctor account</h1><p class="sub">Do this only once. Afterwards log in with your Doctor ID.</p><label>Choose a password (6+ characters)</label><input id="dp" type="password"><button class="big" data-a="dcreate">Create my Doctor ID</button><button class="ghost" data-a="dlogin0">Back to login</button>';
+ else if(view==='dhome')h=vDocHome();else if(view==='dpat')h=vDocPat();else if(view==='phome')h=vPat();else if(view==='fhome')h=vFam();
+ v.innerHTML=h;ci=$('ci');if(ci&&val){ci.value=val;if(foc)ci.focus()}var cb=$('cb');if(cb)cb.scrollTop=cb.scrollHeight}
+function vDocHome(){var a=Object.values(pts).sort(function(x,y){return x.name<y.name?-1:1}),lo=lowList();
+ var h='<div class="hero"><div><div class="sub">Welcome back, Doctor</div><h1>My Patients</h1><div class="sub">'+a.length+' patient'+(a.length==1?'':'s')+'</div></div><button data-a="settings" aria-label="Settings">⚙️</button></div>';
+ lo.forEach(function(x){h+='<div class="alert">⚠️ '+esc(x.p.name)+': only '+rem(x.m,x.p.id)+' left of '+esc(x.m.name)+'</div>'});
+ if(!a.length)h+='<div class="empty"><b>🩺</b>No patients yet.<br>Tap the ＋ button to add your first patient.</div>';
+ a.forEach(function(p){var ap=appt(p),l=(p.meds||[]).some(function(m){return isLow(m,p.id)}),u=unread(p.id);
+  h+='<div class="card tap" data-a="open" data-v="'+esc(p.id)+'"><div class="av" style="background:'+hue(p.name)+'">'+esc(p.name.charAt(0).toUpperCase())+'</div><div class="grow"><div class="nm">'+esc(p.name)+'</div><div class="sub">'+esc(p.age||'')+(p.age?' yrs · ':'')+esc(p.problem||'')+'</div><div class="sub">🗓️ Last: '+(p.last?nice(p.last):'—')+' · 📅 Next: '+(ap||'none')+'</div></div><div>'+(l?'<span class="chip l">Low</span> ':'')+(u?'<span class="chip d">💬 '+u+'</span>':'')+'</div></div>'});
+ return h+'<button class="fab" data-a="addp" aria-label="Add patient">＋</button>'}
+function medCard(m,p,edit){var r=rem(m,p.id),lo=isLow(m,p.id),d=daysLeft(m,p.id);
+ return'<div class="card col"><div style="display:flex;gap:14px;align-items:center">'+pic(m)+'<div class="grow"><div class="nm">'+esc(m.name)+'</div><div class="sub">'+esc(m.dose||'')+' · '+(m.freq==='weekly'?'Every '+WD[m.wd]:'Daily')+' · '+(m.doses||[]).length+'× a day</div></div></div>'+(m.doses||[]).map(function(x){return'<div>'+MEALS[x.meal][0]+' <b>'+x.time+'</b> · '+rel(x)+'</div>'}).join('')+'<div class="sub">📅 '+nice(m.start)+' → '+nice(m.end)+'</div><div><b>'+r+'</b> pills left'+(d!=null?' · finishes in <b>'+d+'</b> day'+(d==1?'':'s'):'')+(lo?' <span class="chip l">Low!</span>':'')+'</div><div class="bar '+(lo?'w':'')+'"><i style="width:'+Math.min(100,r/Math.max(1,m.stock||1)*100)+'%"></i></div>'+(edit?'<button data-a="editm" data-v="'+esc(m.id)+'">✏️ Edit routine</button>':'')+'</div>'}
+function vDocPat(){var p=pts[S.cur];if(!p)return'';var ap=appt(p);ls('mm_r_'+p.id,String(Date.now()));
+ var h='<button data-a="back">← All patients</button><div class="card col" style="margin-top:14px"><div style="display:flex;gap:14px;align-items:center"><div class="av" style="background:'+hue(p.name)+'">'+esc(p.name.charAt(0).toUpperCase())+'</div><div class="grow"><div class="nm">'+esc(p.name)+'</div><div class="sub">Patient ID: <b>'+esc(p.id)+'</b></div><div class="sub">Family ID: '+(p.fid?'<b>'+esc(p.fid)+'</b>':'<button data-a="genf" style="padding:4px 10px">Create</button>')+'</div></div></div><div>🎂 Age: <b>'+esc(p.age||'—')+'</b></div><div>🩺 Problem: <b>'+esc(p.problem||'—')+'</b></div><div>🗓️ Last visit: <b>'+(p.last?nice(p.last):'Not recorded')+'</b></div><div>📅 Next appointment: <b>'+(ap||'Not set')+'</b></div><button data-a="editp">Edit details</button></div><h2>Medicines</h2>';
+ var ms=p.meds||[];if(!ms.length)h+='<div class="empty"><b>💊</b>No medicines yet</div>';
+ ms.forEach(function(m){h+=medCard(m,p,true)});
+ return h+'<button class="big" data-a="editm" data-v="">＋ Add medicine</button>'+chat(p.id,'doctor',S.ch||'patient')}
+function chat(pid,me,ch){var a=thread(pid,ch);return'<h2>💬 '+(me==='doctor'?'Messages':'Chat with the doctor')+'</h2>'+(me==='doctor'?'<div style="display:flex;gap:8px;margin-bottom:8px"><button data-a="ch" data-v="patient" class="'+(ch==='patient'?'ok':'')+'" style="flex:1">👵 Patient</button><button data-a="ch" data-v="family" class="'+(ch==='family'?'ok':'')+'" style="flex:1">👨‍👩‍👧 Family</button></div>':'')+'<div class="card col" style="max-height:340px;overflow:auto" id="cb">'+(a.length?a.map(function(m){return'<div class="bub'+(m.from===me?' me':'')+'"><div class="sub" style="color:inherit;opacity:.8">'+(m.from==='doctor'?'Doctor':m.from==='patient'?'Patient':'Family')+' · '+new Date(m.t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div>'+esc(m.text)+'</div>'}).join(''):'<div class="empty">No messages yet</div>')+'</div><div style="display:flex;gap:8px"><input id="ci" placeholder="Type a message…" maxlength="500"><button class="ok" data-a="send" style="flex:none">Send</button></div>'}
+function summary(p){var tot=0,mn=null,mnm='';(p.meds||[]).forEach(function(m){if(!active(m))return;tot+=rem(m,p.id);var d=daysLeft(m,p.id);if(d!=null&&(mn==null||d<mn)){mn=d;mnm=m.name}});
+ return'<div class="card col"><div>🗓️ Last visit: <b>'+(p.last?nice(p.last):'Not recorded')+'</b></div><div>📅 Next visit: <b>'+(appt(p)||'Not set yet')+'</b></div></div><div class="card col"><div class="nm">💊 Medicines left</div>'+(p.meds||[]).filter(function(m){return active(m)}).map(function(m){var d=daysLeft(m,p.id);return'<div style="display:flex;gap:10px;align-items:center;margin:6px 0">'+(m.photo?'<img src="'+m.photo+'" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover">':'<span style="font-size:1.6rem">💊</span>')+'<div class="grow"><b>'+esc(m.name)+'</b><div class="sub">'+rem(m,p.id)+' pills left'+(d!=null?' · about '+d+' day'+(d==1?'':'s'):'')+'</div></div>'+(isLow(m,p.id)?'<span class="chip l">Low</span>':'')+'</div>'}).join('')+'<div class="sub">Total: '+tot+' pills</div>'+(mn!=null?'<div>⏳ Will last about <b>'+mn+' day'+(mn==1?'':'s')+'</b> ('+esc(mnm)+' finishes first)</div>':'')+'</div>'}
+function lowAlerts(p){return(p.meds||[]).filter(function(m){return active(m)&&isLow(m,p.id)}).map(function(m){return'<div class="alert">⚠️ Only '+rem(m,p.id)+' left of '+esc(m.name)+'. Please get more.</div>'}).join('')}
+function vPat(){var p=pts[S.pid];if(!p)return'<div class="empty"><b>⏳</b>Loading…</div>';
+ var ds=dosesFor(p),now=hm(new Date()),left=ds.filter(function(x){return!logs[x.key]}),hr=new Date().getHours();
+ var h='<div class="hero"><div><div class="sub">'+(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+'</div><h1>'+esc(p.name)+'</h1></div><div style="font-size:2.4rem">👋</div></div>'+lowAlerts(p);
+ h+='<div class="card col"><div class="nm">'+(ds.length?(left.length?left.length+' to take today':'All done today! 🎉'):'No medicines today')+'</div>'+(ds.length?'<div class="bar"><i style="width:'+((ds.length-left.length)/ds.length*100)+'%"></i></div>':'')+'</div>';
+ ds.forEach(function(x){var tk=logs[x.key],late=!tk&&x.d.time<=now;h+='<div class="card">'+pic(x.m)+'<div class="grow"><div class="time">'+x.d.time+'</div><div class="nm">'+esc(x.m.name)+'</div><div class="sub">'+esc(x.m.dose||'')+' · '+MEALS[x.d.meal][0]+' '+rel(x.d)+'</div>'+(tk?'<span class="chip d">✅ Done</span>':late?'<button class="ok" style="margin-top:8px;width:100%" data-a="take" data-v="'+x.key+'">✅ I took it</button>':'<span class="chip">⏰ Coming up</span>')+'</div></div>'});
+ return h+summary(p)+chat(p.id,'patient','patient')+'<p style="text-align:center"><button class="ghost" style="background:transparent;font-size:.8rem;color:var(--mut)" data-a="plogout">Use a different ID</button></p>'}
+function vFam(){var p=pts[S.pid];if(!p)return'<div class="empty"><b>⏳</b>Loading…</div>';var ds=dosesFor(p),now=hm(new Date());
+ var h='<div class="hero"><div><div class="sub">Family view</div><h1>'+esc(p.name)+'</h1><div class="sub">'+esc(p.problem||'')+'</div></div><div style="font-size:2.4rem">👨‍👩‍👧</div></div>'+lowAlerts(p)+'<h2>Today’s timetable</h2>';
+ if(!ds.length)h+='<div class="empty"><b>🎉</b>No medicines today</div>';
+ ds.forEach(function(x){var tk=logs[x.key],late=!tk&&x.d.time<=now;h+='<div class="card">'+pic(x.m)+'<div class="grow"><div class="time">'+x.d.time+'</div><div class="nm">'+esc(x.m.name)+'</div><div class="sub">'+esc(x.m.dose||'')+' · '+MEALS[x.d.meal][0]+' '+rel(x.d)+'</div>'+(tk?'<span class="chip d">✅ Taken at '+hm(new Date(tk.t))+'</span>':late?'<span class="chip l">⚠️ Not taken yet</span>':'<span class="chip">⏰ Coming up</span>')+'</div></div>'});
+ return h+summary(p)+chat(p.id,'family','family')+'<p style="text-align:center"><button class="ghost" style="background:transparent;font-size:.8rem;color:var(--mut)" data-a="plogout">Use a different ID</button></p>'}
+
+/* ---------- sheets / forms ---------- */
+function sheet(h,id){var f=$(id||'form');f.innerHTML=h;f.hidden=false;f.scrollTop=0}
+function closeSheet(id){$(id||'form').hidden=true}
+function idsSheet(p){sheet('<h2>✅ Patient added</h2><p>Give these IDs to the people who need them:</p><div class="sub">Patient ID (for <b>'+esc(p.name)+'</b>)</div><div class="idbox">'+p.id+'</div><div class="sub">Family ID (for family members)</div><div class="idbox">'+p.fid+'</div><button class="big" data-a="close">Done</button>')}
+function patForm(id){var p=id?pts[id]:{name:'',age:'',problem:'',appt:''},oldAppt=p.appt;
+ sheet('<h2>'+(id?'Edit patient':'New patient')+'</h2><label>Patient name</label><input id="fn" value="'+esc(p.name)+'"><div class="two"><div><label>Age</label><input id="fa" type="number" value="'+esc(p.age)+'"></div><div></div></div><label>Disease / problem</label><input id="fp" value="'+esc(p.problem)+'"><label>Last visit date</label><input id="flv" type="date" value="'+esc(p.last||'')+'"><label>Next appointment</label><input id="ft" type="datetime-local" value="'+esc(p.appt||'')+'"><button class="big ok" id="fs">Save</button><button class="big ghost" data-a="close" style="background:transparent;color:var(--ink)">Cancel</button>');
+ $('fs').onclick=function(){var n=$('fn').value.trim();if(!n)return toast('Please type the name');var o=id?pts[id]:{id:'P-'+rid(6),fid:'F-'+rid(6),doctor:S.did,meds:[]};o.name=n;o.age=$('fa').value;o.problem=$('fp').value.trim();o.appt=$('ft').value;o.last=$('flv').value;if(id&&o.appt!==oldAppt)o.notice={t:Date.now(),msg:'Your next doctor visit was updated'};pts[o.id]=o;
+  db.doc('patients/'+o.id).set(o).then(function(){toast('Saved ✅')}).catch(function(){toast('Could not save. Ask the owner to give you Contributor access.')});
+  if(!id)db.doc('fam/'+o.fid).set({pid:o.id}).catch(function(){});
+  closeSheet();if(!id){S.cur=o.id;view='dpat';idsSheet(o)}render()}}
+function medForm(mid){var p=pts[S.cur],m=(p.meds||[]).filter(function(x){return x.id===mid})[0]||{name:'',dose:'1 tablet',start:ymd(new Date()),end:'',stock:30,low:5,qty:1,freq:'daily',wd:1,doses:[],photo:''},ph=m.photo;
+ function slot(i){var k=DEF[i%DEF.length];return{rel:k[0],meal:k[1],time:k[2]}}
+ var sl=(m.doses&&m.doses.length?m.doses:[slot(0)]).map(function(d){return{meal:d.meal,rel:d.rel,time:d.time}});
+ sheet('<h2>'+(mid?'Edit':'New')+' medicine</h2><label>Medicine name</label><input id="fn" value="'+esc(m.name)+'"><div class="two"><div><label>Dose</label><input id="fd" value="'+esc(m.dose)+'"></div><div><label>Pills per dose</label><input id="fq" type="number" min="1" value="'+(m.qty||1)+'"></div></div><label>Photo of the pill / strip</label><div style="display:flex;gap:12px;align-items:center"><div id="fph" style="width:84px;height:84px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:2rem;overflow:hidden;flex:none">'+(ph?'<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover" alt="">':'📷')+'</div><input id="ff" type="file" accept="image/*"></div>'+
+ '<div class="two"><div><label>Start date</label><input id="fs1" type="date" value="'+(m.start||'')+'"></div><div><label>End date</label><input id="fe" type="date" value="'+(m.end||'')+'"></div></div><div class="two"><div><label>How often</label><select id="fr"><option value="daily"'+(m.freq!=='weekly'?' selected':'')+'>Every day</option><option value="weekly"'+(m.freq==='weekly'?' selected':'')+'>Once a week</option></select></div><div><label>Weekly day</label><select id="fw">'+WD.map(function(w,i){return'<option value="'+i+'"'+(m.wd===i?' selected':'')+'>'+w+'</option>'}).join('')+'</select></div></div>'+
+ '<div class="two"><div><label>Pills in stock now</label><input id="fk" type="number" min="0" value="'+rem(m,p.id)+'"></div><div><label>Warn when this few left</label><input id="fl" type="number" min="0" value="'+(m.low==null?5:m.low)+'"></div></div><label>How many times a day?</label><input id="ftn" type="number" min="1" max="12"><label>When to take</label><div id="slots"></div><button data-a="noop" id="addt" class="ghost" style="width:100%;background:transparent;color:var(--ink)">＋ Add another time</button>'+
+ '<button class="big ok" id="fsv" style="margin-top:16px">Save &amp; notify patient</button><button class="big ghost" data-a="close" style="background:transparent;color:var(--ink)">Cancel</button>'+(mid?'<button class="big red" id="fdl">Delete medicine</button>':''));
+ function draw(){$('slots').innerHTML=sl.map(function(s,i){return'<div class="row"><select data-si="'+i+'" data-f="k">'+KINDS.map(function(k){return'<option value="'+k[0]+':'+k[1]+'"'+(k[0]===s.rel&&k[1]===s.meal?' selected':'')+'>'+rel({rel:k[0],meal:k[1]})+'</option>'}).join('')+'</select><input type="time" data-si="'+i+'" data-f="t" value="'+s.time+'"><button data-x="'+i+'" aria-label="Remove this time">✕</button></div>'}).join('');$('ftn').value=sl.length}
+ draw();
+ $('slots').onchange=function(e){var t=e.target,i=+t.dataset.si;if(isNaN(i))return;if(t.dataset.f==='k'){var a=t.value.split(':');sl[i].rel=a[0];sl[i].meal=a[1]}else sl[i].time=t.value||sl[i].time};
+ $('slots').onclick=function(e){var b=e.target.closest('[data-x]');if(!b)return;if(sl.length<2)return toast('At least one time is needed');sl.splice(+b.dataset.x,1);draw()};
+ $('addt').onclick=function(){if(sl.length<12){sl.push(slot(sl.length));draw()}};
+ $('ftn').onchange=function(){var n=Math.max(1,Math.min(12,+$('ftn').value||1));while(sl.length<n)sl.push(slot(sl.length));while(sl.length>n)sl.pop();draw()};
+ $('ff').onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var s=Math.min(1,180/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ph=c.toDataURL('image/jpeg',.65);$('fph').innerHTML='<img src="'+ph+'" style="width:100%;height:100%;object-fit:cover" alt="">'};i.src=r.result};r.readAsDataURL(fl)};
+ function done(msg){p.notice={t:Date.now(),msg:msg};db.doc('patients/'+p.id).set(p).then(function(){toast('Saved. Patient notified ✅')}).catch(function(){toast('Could not save. Ask the owner to give you Contributor access.')});closeSheet();render()}
+ if(mid)$('fdl').onclick=function(){p.meds=p.meds.filter(function(x){return x.id!==mid});done('Your doctor removed a medicine')};
+ $('fsv').onclick=function(){var n=$('fn').value.trim();if(!n)return toast('Please type the medicine name');
+  var st=+$('fk').value,old=mid?rem(m,p.id):null,same=mid&&st===old,o={id:mid||'m'+Date.now().toString(36),name:n,dose:$('fd').value.trim(),qty:Math.max(1,+$('fq').value||1),photo:ph||'',start:$('fs1').value,end:$('fe').value,freq:$('fr').value,wd:+$('fw').value,low:+$('fl').value,doses:sl.slice().sort(function(a,b){return a.time<b.time?-1:1}),stock:same?m.stock:st,stockAt:same?m.stockAt:Date.now()};
+  p.meds=p.meds||[];var ix=p.meds.findIndex(function(x){return x.id===o.id});if(ix<0)p.meds.push(o);else p.meds[ix]=o;done('Your doctor changed your medicine routine')}}
+function settings(){var ss=dr.sessions||{};
+ sheet('<h2>⚙️ Doctor settings</h2><p>Your Doctor ID (keep it safe):</p><div class="idbox">'+esc(S.did)+'</div><h2>Logged-in devices</h2>'+Object.keys(ss).map(function(k){return'<div class="card"><div class="grow"><b>'+esc(ss[k].dev)+(k===S.sid?' (this device)':'')+'</b><div class="sub">'+new Date(ss[k].t).toLocaleString()+'</div></div>'+(k===S.sid?'':'<button class="red" data-a="kick" data-v="'+k+'">Log out</button>')+'</div>'}).join('')+
+ '<h2>Change password</h2><input id="np" type="password" placeholder="New password (6+ characters)"><button class="big" id="cp">Change password</button><button class="big ghost" data-a="logout" style="background:transparent;color:var(--ink)">Log out of this device</button><button class="big ghost" data-a="close" style="background:transparent;color:var(--ink)">Close</button>');
+ $('cp').onclick=function(){setPw($('np').value)}}
+async function setPw(pw){if(pw.length<6)return toast('Use at least 6 characters');dr.salt=rid(12);dr.hash=await hp(pw,dr.salt);var o={};o[S.sid]=dr.sessions[S.sid];dr.sessions=o;db.doc('doctors/'+S.did).set(dr);closeSheet();closeSheet('sec');toast('Password changed. Other devices were logged out.')}
+function secAlert(k,i){sheet('<div style="text-align:center"><div class="ring">🔐</div><h2>New login to your Doctor ID</h2><p><b>'+esc(i.dev)+'</b><br>'+new Date(i.t).toLocaleString()+'</p><p>Was this you?</p><button class="w ok big" data-a="secok">Yes, it was me</button><button class="w red big" data-a="secno">No, it was not me</button></div>','sec')}
+
+/* ---------- alarms ---------- */
+function sound(on){if(on){if(snd)return;var b=function(){if(!ctx)return;var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.25)};b();snd=setInterval(b,900);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}}else{clearInterval(snd);snd=null;try{speechSynthesis.cancel()}catch(e){}}}
+function say(t){try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch(e){}}
+function closeOv(){ringing=null;sound(false);$('ov').hidden=true;render()}
+function ring(x){ringing=x;var o=$('ov');o.innerHTML='<div class="ring">🔔</div><div class="sub" style="font-size:1.1rem">Time for your medicine</div>'+pic(x.m,'pic')+'<h2>'+esc(x.m.name)+'</h2><div class="nm" style="font-weight:700">'+esc(x.m.dose||'')+'</div><div class="time">'+MEALS[x.d.meal][0]+' '+rel(x.d)+'</div><button class="stop" id="st" aria-label="Stop alarm">STOP</button>';o.hidden=false;sound(true);say('Time to take '+x.m.name+'. '+rel(x.d));
+ $('st').onclick=function(){sound(false);$('st').outerHTML='<button class="w ok big" id="ot">✅ I took it</button><button class="w big" id="os">⏰ Remind me in 10 minutes</button>';$('ot').onclick=function(){take(x.key);closeOv()};$('os').onclick=function(){snooze[x.key]=Date.now()+6e5;closeOv()}}}
+function ringLow(p,m){ringing={};var o=$('ov'),d=S.role==='d';o.innerHTML='<div class="ring">⚠️</div><h2>Medicine running low</h2>'+pic(m,'pic')+'<h2>'+esc(m.name)+'</h2><div class="nm">'+(d?esc(p.name)+': ':'')+'Only '+rem(m,p.id)+' left</div><p class="sub" style="font-size:1.1rem">'+(d?'The patient has been warned too.':'Please get more soon. Your doctor can see this warning too.')+'</p><button class="stop" id="st">STOP</button>';o.hidden=false;sound(true);say('Warning. Only '+rem(m,p.id)+' left of '+m.name);$('st').onclick=closeOv}
+function take(key){var x=dosesFor(pts[S.pid]).filter(function(d){return d.key===key})[0];if(!x)return;var rec={pid:S.pid,med:x.m.id,q:x.m.qty||1,t:Date.now()};logs[key]=rec;db.doc('log/'+key).set(rec).catch(function(){toast('Could not sync')});render()}
+function tick(){if(ringing||!S.role||S.role==='f')return;var now=new Date();
+ if(S.role==='p'&&pts[S.pid]){var ds=dosesFor(pts[S.pid]);for(var i=0;i<ds.length;i++){var x=ds[i];if(logs[x.key])continue;var q=x.d.time.split(':'),at=new Date();at.setHours(+q[0],+q[1],0,0);var df=now-at;if(df>=0&&df<108e5&&!(snooze[x.key]>now.getTime()))return ring(x)}}
+ var L=S.role==='p'?(pts[S.pid]?(pts[S.pid].meds||[]).filter(function(m){return active(m)&&isLow(m,S.pid)}).map(function(m){return{p:pts[S.pid],m:m}}):[]):lowList();
+ for(var j=0;j<L.length;j++){var k=L[j].p.id+L[j].m.id+':'+rem(L[j].m,L[j].p.id);if(!lowSeen[k]){lowSeen[k]=1;return ringLow(L[j].p,L[j].m)}}}
+
+/* ---------- session / data ---------- */
+function unsub(){unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[]}
+function out(msg){unsub();['mm_role','mm_did','mm_sid','mm_pid'].forEach(function(k){ls(k,null)});S={};pts={};logs={};msgs={};dr=null;known=null;view='chooser';closeSheet();closeSheet('sec');render();if(msg)toast(msg)}
+function qlogs(s){var l={};s.docs.forEach(function(d){l[d.id]=cp(d.data())});logs=l;if(!ringing&&$('form').hidden)render()}
+function qmsgs(s){var o={},n=0,me=S.role==='d'?'doctor':S.role==='p'?'patient':'family';s.docs.forEach(function(d){var m=cp(d.data());o[d.id]=m;if(me==='family'&&m.ch==='patient')return;if((me==='doctor')!==(m.from==='doctor'))n++});if(msgInit&&n>msgOther)toast('💬 New message');msgOther=n;msgInit=true;msgs=o;if(!ringing&&$('form').hidden)render()}
+function start(){unsub();msgInit=false;msgOther=0;S.since=Date.now();
+ if(S.role==='d'){view='dhome';
+  unsubs.push(db.doc('doctors/'+S.did).onSnapshot(function(s){if(S.leaving)return;var fc=s.metadata&&s.metadata.fromCache;if(!s.exists){if(!fc)out('Doctor ID not found');return}var nd=cp(s.data()),ss=nd.sessions||{};if(!ss[S.sid]){if(!fc&&Date.now()-S.since>3000)out('You were logged out from this device.');return}dr=nd;
+   if(fc){if(!known)return}else if(!known){known={};for(var k in ss)known[k]=1}else for(var k2 in ss)if(!known[k2]){known[k2]=1;secAlert(k2,ss[k2])}
+   if(!ringing&&$('form').hidden)render()}));
+  unsubs.push(db.collection('patients').where('doctor','==',S.did).onSnapshot(function(s){var o={};s.docs.forEach(function(d){o[d.id]=cp(d.data())});pts=o;if(!ringing&&$('form').hidden)render()}));
+  unsubs.push(db.collection('log').onSnapshot(qlogs));
+  unsubs.push(db.collection('messages').where('doctor','==',S.did).onSnapshot(qmsgs))}
+ else{view=S.role==='f'?'fhome':'phome';
+  unsubs.push(db.doc('patients/'+S.pid).onSnapshot(function(s){if(!s.exists){if(!(s.metadata&&s.metadata.fromCache))out('ID not found');return}var p=cp(s.data());pts[S.pid]=p;
+   if(S.role==='p'&&p.notice){var k='mm_n_'+S.pid,st=ls(k);if(st===null)ls(k,String(p.notice.t));else if(p.notice.t>+st){ls(k,String(p.notice.t));sheet('<div style="text-align:center"><div class="ring">🔔</div><h2>Message from your doctor</h2><p class="nm">'+esc(p.notice.msg)+'</p><p>Please look at your medicines today.</p><button class="w ok big" data-a="close2">OK</button></div>','sec');say(p.notice.msg)}}
+   if(!ringing)render()}));
+  unsubs.push(db.collection('log').where('pid','==',S.pid).onSnapshot(qlogs));
+  if(S.role==='f')unsubs.push(db.collection('messages').where('pid','==',S.pid).onSnapshot(qmsgs));if(S.role==='p')unsubs.push(db.collection('messages').where('pid','==',S.pid).where('ch','==','patient').onSnapshot(qmsgs))}
+ render()}
+async function dEnter(d,isNew){S.role='d';S.did=d.id;S.sid=rid(12);var ent={dev:devName(),t:Date.now()};if(isNew){d.sessions=d.sessions||{};d.sessions[S.sid]=ent;await db.doc('doctors/'+d.id).set(d)}else{var u={sessions:{}};u.sessions[S.sid]=ent;await db.doc('doctors/'+d.id).update(u)}ls('mm_role','d');ls('mm_did',d.id);ls('mm_sid',S.sid);ls('mm_lastdid',d.id);start()}
+async function getDoc(p){var s=await db.doc(p).get();if(!s.exists){await new Promise(function(r){setTimeout(r,1500)});s=await db.doc(p).get()}return s}
+function send(pid,from,text,ch){var t=Date.now(),id=pid+'_'+t+'_'+rid(3),m={id:id,pid:pid,doctor:pts[pid].doctor,from:from,ch:ch,t:t,text:text.slice(0,500)};msgs[id]=m;db.doc('messages/'+id).set(m).catch(function(){toast('Could not send')});render()}
+
+document.addEventListener('pointerdown',function(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ctx&&ctx.resume)ctx.resume()});
+document.addEventListener('click',async function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ try{
+ if(a==='role'){view=v==='p'?'plogin':v==='f'?'flogin':'dlogin';render()}
+ else if(a==='home'){view='chooser';render()}
+ else if(a==='dnew'){view='dnew';render()}else if(a==='dlogin0'){view='dlogin';render()}
+ else if(a==='plogin'||a==='flogin'){var id=$('pi').value.trim().toUpperCase();if(!id)return;if(a==='plogin'){var s=await db.doc('patients/'+id).get();if(!s.exists)return toast('ID not found. Ask your doctor.');S.pid=id}else{var f=await db.doc('fam/'+id).get();if(!f.exists)return toast('Family ID not found. Ask the doctor.');S.pid=cp(f.data()).pid}S.role=a==='plogin'?'p':'f';ls('mm_role',S.role);ls('mm_pid',S.pid);start()}
+ else if(a==='dlogin'){var did=$('di').value.trim().toUpperCase(),s2=await getDoc('doctors/'+did);if(!s2.exists)return toast('Doctor ID not found. Check the ID carefully.');var d=cp(s2.data());if(await hp($('dp').value,d.salt)!==d.hash)return toast('Wrong password');await dEnter(d,false)}
+ else if(a==='dcreate'){var pw=$('dp').value;if(pw.length<6)return toast('Use at least 6 characters');var d2={id:'DR-'+rid(6),salt:rid(12),sessions:{}};d2.hash=await hp(pw,d2.salt);await dEnter(d2,true);sheet('<h2>🎉 Your Doctor ID</h2><p>Write this down. You use it to log in on any device.</p><div class="idbox">'+d2.id+'</div><button class="big" data-a="close">Got it</button>')}
+ else if(a==='open'){S.cur=v;view='dpat';render();window.scrollTo(0,0)}
+ else if(a==='back'){view='dhome';render()}
+ else if(a==='addp')patForm();else if(a==='editp')patForm(S.cur);else if(a==='editm')medForm(v);
+ else if(a==='genf'){var p=pts[S.cur];p.fid='F-'+rid(6);db.doc('fam/'+p.fid).set({pid:p.id});db.doc('patients/'+p.id).set(p);render()}
+ else if(a==='settings')settings();
+ else if(a==='kick'){delete dr.sessions[v];db.doc('doctors/'+S.did).set(dr);settings()}
+ else if(a==='logout'){S.leaving=1;delete dr.sessions[S.sid];await db.doc('doctors/'+S.did).set(dr);out()}
+ else if(a==='secok')closeSheet('sec');
+ else if(a==='secno'){var o2={};o2[S.sid]=dr.sessions[S.sid];dr.sessions=o2;db.doc('doctors/'+S.did).set(dr);sheet('<h2>Other devices logged out</h2><p>Now set a new password.</p><input id="np2" type="password" placeholder="New password (6+ characters)"><button class="w big" id="cp2">Save new password</button>','sec');$('cp2').onclick=function(){setPw($('np2').value)}}
+ else if(a==='send'){var t=$('ci').value.trim();if(!t)return;$('ci').value='';send(S.role==='d'?S.cur:S.pid,S.role==='d'?'doctor':S.role==='p'?'patient':'family',t,S.role==='d'?(S.ch||'patient'):S.role==='p'?'patient':'family')}
+ else if(a==='ch'){S.ch=v;render()}else if(a==='take')take(v);else if(a==='plogout')out();else if(a==='close')closeSheet();else if(a==='close2')closeSheet('sec');
+ }catch(err){toast('Something went wrong. Please try again.')}});
+(async function(){render();
+ try{db=await claude.use('db')}catch(e){db=null}
+ if(!db){$('view').innerHTML='<div class="empty"><b>🔌</b>This app needs shared storage. Please open it from the Claude link.</div>';return}
+ if(!LSOK)try{var u=await claude.use('user');if(u){uid=await u.id();var s=await db.doc('data/users/'+uid+'/session').get();if(s.exists)mem=JSON.parse(cp(s.data()).m||'{}')}}catch(e){}
+ var r=ls('mm_role');if(r==='d'&&ls('mm_did')&&ls('mm_sid')){S={role:'d',did:ls('mm_did'),sid:ls('mm_sid')};start()}else if((r==='p'||r==='f')&&ls('mm_pid')){S={role:r,pid:ls('mm_pid')};start()}else render();
+ setInterval(tick,5000);setTimeout(tick,2000);setInterval(function(){if(!ringing&&$('form').hidden&&(view==='phome'||view==='fhome')&&!($('ci')&&($('ci').value||document.activeElement===$('ci'))))render()},60000)})();
+</script>
+</body>
+</html>
