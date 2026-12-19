@@ -5,6 +5,7 @@
 <title>MediMate – Doctor, Patient & Family Medicine Reminder</title>
 <meta name="claude:search" content="MediMate is a medicine reminder app with doctor, patient and family logins. Doctors add patients, set pill timetables with photos and any number of daily times, see pills left and appointments, and chat with family. Patients get a simple home page with a big red STOP alarm showing the medicine photo and name. Family members see the daily timetable and message the doctor. Similar to a pill tracker or medication alarm.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#f2faf8;--card:#fff;--ink:#17323a;--mut:#5a747a;--pri:#1f9d8a;--pi:#fff;--soft:#dff3ef;--warn:#e5484d;--wsoft:#fde8e8;--ok:#2e9e5b;--osoft:#e0f5e8;--line:#d5e6e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c20;--card:#172b31;--ink:#eaf6f4;--mut:#9bb5b8;--pri:#3cc2ad;--pi:#05261f;--soft:#1d3b40;--wsoft:#40201f;--ok:#4cc27c;--osoft:#17382a;--line:#27434a}}
@@ -52,6 +53,42 @@ input,select{font:inherit;width:100%;padding:12px;border-radius:14px;border:2px 
 <div id="form" class="ov sheet" hidden></div>
 <div id="sec" class="ov sheet" hidden></div>
 <div id="toast"></div>
+<script>
+/* STEP 1: paste your Supabase values between the quotes (see the guide). Leave empty to run in offline mode. */
+window.MEDIMATE_CONFIG={SUPABASE_URL:"",SUPABASE_KEY:""};
+</script>
+<script>
+/* Supabase storage: used when the two values above are filled in. */
+(function(){
+var C=window.MEDIMATE_CONFIG||{};
+if(!C.SUPABASE_URL||!C.SUPABASE_KEY||!window.supabase||typeof claude!=='undefined')return;
+var sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+function cp(o){return JSON.parse(JSON.stringify(o))}
+function err(e){return{code:'unavailable',message:(e&&e.message)||'Network error'}}
+function snap(id,d){return{id:id,exists:d!==undefined,data:function(){return d===undefined?undefined:cp(d)},metadata:{fromCache:false,hasPendingWrites:false}}}
+function mf(d,f){var v=d[f[0]],t=f[2];switch(f[1]){case'==':return v===t;case'!=':return v!==t;case'<':return v<t;case'<=':return v<=t;case'>':return v>t;case'>=':return v>=t;case'in':return t.indexOf(v)>=0;case'not-in':return t.indexOf(v)<0}return false}
+function merge(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a}
+async function fetchDoc(p){var r=await sb.from('docs').select('data').eq('path',p).maybeSingle();if(r.error)throw r.error;return r.data?r.data.data:undefined}
+async function fetchCol(c,fs){var r=await sb.from('docs').select('path,data').eq('col',c).order('path');if(r.error)throw r.error;var docs=r.data.filter(function(x){return fs.every(function(f){return mf(x.data,f)})}).map(function(x){return snap(x.path.split('/').pop(),x.data)});return{docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
+var subs=[];
+async function poll(s){if(!s.on)return;if(s.busy){s.again=true;return}s.busy=true;try{var v=await s.f(),k=JSON.stringify(v.key);if(k!==s.last){s.last=k;if(s.on)s.cb(v.snap)}}catch(e){}s.busy=false;if(s.again){s.again=false;poll(s)}}
+function pollAll(){subs.slice().forEach(poll)}
+function listen(f,cb){var s={on:true,f:f,cb:cb,last:undefined,busy:false,again:false};subs.push(s);poll(s);return function(){s.on=false;subs=subs.filter(function(x){return x!==s})}}
+setInterval(pollAll,10000);
+try{sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pollAll).subscribe()}catch(e){}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pollAll()});
+async function put(path,d){var col=path.split('/').slice(0,-1).join('/');var r=await sb.from('docs').upsert({path:path,col:col,data:cp(d),updated_at:new Date().toISOString()});if(r.error)throw err(r.error);pollAll()}
+function docRef(path){var id=path.split('/').pop();return{id:id,path:path,
+ get:async function(){try{return snap(id,await fetchDoc(path))}catch(e){throw err(e)}},
+ set:async function(d){try{await put(path,d)}catch(e){throw e.code?e:err(e)}},
+ update:async function(d){var cur;try{cur=await fetchDoc(path)}catch(e){throw err(e)}if(cur===undefined)throw{code:'invalid_argument',message:'Document does not exist'};merge(cur,cp(d));try{await put(path,cur)}catch(e){throw e.code?e:err(e)}},
+ delete:async function(){var r=await sb.from('docs').delete().eq('path',path);if(r.error)throw err(r.error);pollAll()},
+ onSnapshot:function(cb){return listen(async function(){var v=await fetchDoc(path);return{key:v===undefined?null:v,snap:snap(id,v)}},cb)}}}
+function query(c,fs){return{where:function(f,o,v){return query(c,fs.concat([[f,o,v]]))},get:function(){return fetchCol(c,fs).catch(function(e){throw err(e)})},onSnapshot:function(cb){return listen(async function(){var q=await fetchCol(c,fs);return{key:q.docs.map(function(d){return[d.id,d.data()]}),snap:q}},cb)}}}
+var DB={doc:docRef,collection:function(c){var q=query(c,[]);q.doc=function(id){return docRef(c+'/'+id)};return q}};
+window.claude={use:function(n){return Promise.resolve(n==='db'?DB:n==='user'?{id:function(){return Promise.resolve('local')},canEdit:function(){return Promise.resolve(true)}}:null)}};
+})();
+</script>
 <script>
 /* Offline storage: used only when the page is NOT opened inside Claude. Data is kept in this browser (localStorage). */
 (function(){
